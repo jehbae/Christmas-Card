@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>산타할아버지의 연말연시 선물 🎁</title>
+
+    <!-- 카카오톡 / SNS 공유 배너 (Open Graph) -->
+    <!-- YOUR_ID: jehbae / REPO_NAME: Christmas-Card -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://YOUR_ID.github.io/REPO_NAME/">
+    <meta property="og:title" content="산타할아버지의 연말연시 선물 🎁">
+    <meta property="og:description" content="산타할아버지를 눌러 2026 연말연시 깜짝 선물 문구를 열어보세요!">
+    <meta property="og:image" content="https://YOUR_ID.github.io/REPO_NAME/17110023.jpg">
+    <meta property="og:image:alt" content="선물을 들고 달려오는 귀여운 산타할아버지">
+
+    <!-- 트위터 등 기타 메신저 미리보기 대응 -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="산타할아버지의 연말연시 선물 🎁">
+    <meta name="twitter:description" content="산타할아버지를 눌러 2026 연말연시 깜짝 선물 문구를 열어보세요!">
+    <meta name="twitter:image" content="https://YOUR_ID.github.io/REPO_NAME/17110023.jpg">
+
+    <!-- 귀여운 한글 폰트 불러오기 (Jua) -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* 산타 이미지 배경과 어울리는 따뜻한 체크무늬 배경 */
+            background-color: #ff8c69;
+            background-image: 
+                linear-gradient(90deg, rgba(255, 255, 255, 0.15) 50%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.15) 50%, transparent 50%);
+            background-size: 60px 60px;
+            overflow-x: hidden;
+            position: relative;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* 눈 내리는 전용 레이어 (스크롤 및 터치 방해 방지) */
+        .snow-layer {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: #fff;
+            font-size: 1em;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: clamp(1.6rem, 5.5vw, 2rem);
+            text-shadow: 2px 3px 0px #d9534f;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            word-break: keep-all;
+        }
+
+        .subtitle {
+            color: #fff8e7;
+            font-size: clamp(1rem, 3.8vw, 1.2rem);
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            animation: pulse 1.8s infinite;
+            word-break: keep-all;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 산타 이미지 버튼 스타일 */
+        .santa-link {
+            display: inline-block;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(180, 60, 40, 0.35);
+            border: 6px solid #fff;
+            background: #ff8c69;
+            padding: 0;
+            max-width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .santa-link:hover {
+            transform: scale(1.06) rotate(-2deg);
+            box-shadow: 0 20px 40px rgba(180, 60, 40, 0.45);
+        }
+
+        .santa-link:active {
+            transform: scale(0.95);
+        }
+
+        .santa-img {
+            display: block;
+            width: 100%;
+            max-width: 380px;
+            height: auto;
+        }
+
+        /* 모달 (문구 팝업) 스타일 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #fffdf9;
+            border: 5px solid #ff7657;
+            border-radius: 28px;
+            padding: 35px 24px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            transform: scale(0.7) translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .gift-icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .message-badge {
+            display: inline-block;
+            background: #ffe0d6;
+            color: #d9534f;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+
+        .message-text {
+            font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+            line-height: 1.55;
+            color: #3e2723;
+            margin-bottom: 28px;
+            word-break: keep-all;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.05rem;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-retry {
+            background: #ff7657;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 118, 87, 0.4);
+        }
+
+        .btn-retry:hover {
+            background: #e86245;
+        }
+
+        .btn-close {
+            background: #f0e6e1;
+            color: #5d4037;
+        }
+
+        .btn-close:hover {
+            background: #e2d5ce;
+        }
+
+        /* 컨페티 (축하 조각) */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 150;
+            pointer-events: none;
+            animation: confettiFall 2.5s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(60vh) rotate(720deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+    <div class="container">
+        <h1>🎄 산타가 선물을 들고 왔어요!</h1>
+        <p class="subtitle">👇 산타할아버지를 눌러서 선물 문구를 열어보세요 👇</p>
+
+        <!-- 클릭 가능한 산타 이미지 버튼 -->
+        <button type="button" class="santa-link" id="santaBtn" title="클릭해서 선물 열어보기!">
+            <img src="17110023.jpg" alt="선물을 들고 달려오는 귀여운 산타할아버지" class="santa-img">
+        </button>
+    </div>
+
+    <!-- 문구가 열리는 팝업창 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <div class="gift-icon" id="giftIcon">🎁</div>
+            <div><span class="message-badge" id="messageBadge">산타의 깜짝 메시지</span></div>
+            <p class="message-text" id="messageText"></p>
+            <div class="btn-group">
+                <button type="button" class="btn btn-retry" id="retryBtn">다른 선물도 열어보기 🎲</button>
+                <button type="button" class="btn btn-close" id="closeBtn">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 기분 좋아지는 새해/연말 문구 목록
+        const messages = [
+            {
+                icon: "🍀",
+                badge: "행운 가득 새해",
+                text: "올 한 해 정말 고생 많으셨어요!\n새해에는 가는 곳마다 행운이 팡팡 터지고,\n생각지 못한 기쁜 일들이 가득할 거예요."
+            },
+            {
+                icon: "✨",
+                badge: "빛나는 당신에게",
+                text: "2026년 한 해도 묵묵히 잘 버텨낸 당신,\n정말 멋지고 대단해요!\n다가오는 새해는 당신이 주인공인 해가 될 거예요."
+            },
+            {
+                icon: "💰",
+                badge: "복이 넝쿨째",
+                text: "산타가 선물 상자에 '대박 복'을 가득 담았어요!\n새해에는 건강도, 행복도, 통장 잔고도\n모두 쑥쑥 올라가는 한 해가 되길 응원합니다!"
+            },
+            {
+                icon: "🧸",
+                badge: "따뜻한 위로",
+                text: "올해 있었던 힘들고 속상한 일들은\n산타가 선물 보따리에 다 담아 멀리 가져갈게요.\n새해에는 웃는 일만 가득하세요!"
+            },
+            {
+                icon: "🌟",
+                badge: "소원 성취",
+                text: "지금 마음속으로 바라는 그 소원,\n새해에는 꼭 이루어질 거예요!\n당신의 모든 시작을 진심으로 응원합니다."
+            },
+            {
+                icon: "☕",
+                badge: "오늘의 수고",
+                text: "누구보다 열심히 달려온 당신에게\n따뜻한 휴식과 평온한 날들이 찾아오길!\n올 한 해 정말 수고 많으셨습니다."
+            }
+        ];
+
+        const snowLayer = document.getElementById('snowLayer');
+        const santaBtn = document.getElementById('santaBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const giftIcon = document.getElementById('giftIcon');
+        const messageBadge = document.getElementById('messageBadge');
+        const messageText = document.getElementById('messageText');
+        const retryBtn = document.getElementById('retryBtn');
+        const closeBtn = document.getElementById('closeBtn');
+
+        let lastIndex = -1;
+
+        // 랜덤 문구 보여주기
+        function showRandomMessage() {
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * messages.length);
+            } while (randomIndex === lastIndex && messages.length > 1);
+            lastIndex = randomIndex;
+
+            const chosen = messages[randomIndex];
+            giftIcon.textContent = chosen.icon;
+            messageBadge.textContent = chosen.badge;
+            messageText.innerHTML = chosen.text.replace(/\n/g, '<br>');
+
+            modalOverlay.classList.add('active');
+            createConfetti();
+        }
+
+        // 버튼 이벤트 연결
+        santaBtn.addEventListener('click', showRandomMessage);
+        retryBtn.addEventListener('click', showRandomMessage);
+        closeBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        // 배경 눈송이 생성
+        function createSnowflakes() {
+            const snowSymbols = ['❄', '❅', '•'];
+            for (let i = 0; i < 30; i++) {
+                const snow = document.createElement('div');
+                snow.classList.add('snowflake');
+                snow.textContent = snowSymbols[Math.floor(Math.random() * snowSymbols.length)];
+                snow.style.left = Math.random() * 100 + 'vw';
+                snow.style.fontSize = (Math.random() * 14 + 10) + 'px';
+                snow.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                snow.style.animationDelay = Math.random() * 5 + 's';
+                snowLayer.appendChild(snow);
+            }
+        }
+
+        // 팝업 열릴 때 축하 컨페티 생성
+        function createConfetti() {
+            const colors = ['#ff7657', '#ffd166', '#06d6a0', '#b388eb', '#ff9f1c', '#ffffff'];
+            for (let i = 0; i < 35; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = (Math.random() * 60 + 20) + 'vw';
+                confetti.style.top = (Math.random() * 20 + 20) + 'vh';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                confetti.style.animationDuration = (Math.random() * 1.2 + 1.2) + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 2500);
+            }
+        }
+
+        // 페이지 로드 시 눈 내리기 시작
+        createSnowflakes();
+    </script>
+</body>
+</html>
